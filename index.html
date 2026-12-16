@@ -215,6 +215,13 @@
       document.open();
       document.write(html);
       document.close();
+      // ページ内リンク（#〜）で開いたときは該当箇所へ移動
+      if (location.hash) {
+        setTimeout(function () {
+          var el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+          if (el) el.scrollIntoView();
+        }, 300);
+      }
     });
   }
 
@@ -222,7 +229,9 @@
     button.disabled = true;
     say('読み込んでいます…', false);
 
-    return fetch('site.bin')
+    var page = (new URLSearchParams(location.search).get('p') || '').replace(/[^a-z0-9-]/g, '');
+    var ALLOWED = { company: 1, recruit: 1, contact: 1 };
+    return fetch((ALLOWED[page] ? page : 'site') + '.bin')
       .then(function (res) {
         if (!res.ok) throw new Error('fetch-failed');
         return res.arrayBuffer();
